@@ -65,10 +65,8 @@
 
     <script>
         $(function () {
-            // Drag & Drop
             $("#shoppingList").sortable();
 
-            // Dodawanie produktu
             function addItem(position) {
                 const value = $("#productInput").val().trim();
                 if (!value) return;
@@ -83,17 +81,14 @@
             $("#addStartBtn").click(() => addItem("start"));
             $("#addEndBtn").click(() => addItem("end"));
 
-            // Usuń ostatni
             $("#removeLastBtn").click(() => {
                 $("#shoppingList li:last").remove();
             });
 
-            // Wyczyść listę
             $("#clearBtn").click(() => {
                 $("#shoppingList").empty();
             });
 
-            // Przywróć listę
             $("#restoreBtn").click(() => {
                 $("#shoppingList").html(`
           <li class="list-group-item">Chleb</li>
@@ -102,7 +97,6 @@
         `);
             });
 
-            // Kliknięcie → edycja
             $(document).on("click", "#shoppingList li", function () {
                 const li = $(this);
                 li.addClass("active");
@@ -123,19 +117,16 @@
                 });
             });
 
-            // Pokoloruj co drugi
             $("#colorEvenBtn").click(() => {
                 $("#shoppingList li:even").css("background", "#ffd8a8");
             });
 
-            // Sortuj A-Z
             $("#sortBtn").click(() => {
                 const items = $("#shoppingList li").get();
                 items.sort((a, b) => $(a).text().localeCompare($(b).text()));
                 $("#shoppingList").empty().append(items);
             });
 
-            // Filtruj
             $("#filterBtn").click(() => {
                 const phrase = $("#filterInput").val().toLowerCase();
                 $("#shoppingList li").each(function () {
@@ -146,5 +137,6 @@
         });
     </script>
 </body>
+
 
 </html>

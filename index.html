@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Lista zakupów</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" />
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        ul {
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            padding: 8px 10px;
+            margin: 4px 0;
+            background: #eee;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .active {
+            background: #d0ebff !important;
+        }
+
+        .list-group-item {
+            border: 1px solid #ccc;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Lista zakupów</h2>
+
+    <input id="productInput" type="text" placeholder="Wpisz produkt..." />
+    <button id="addBtn">Dodaj produkt</button>
+    <button id="removeLastBtn">Usuń ostatni produkt</button>
+    <button id="addStartBtn">Dodaj na początku</button>
+    <button id="addEndBtn">Dodaj na końcu</button>
+    <button id="clearBtn">Wyczyść listę</button>
+    <button id="restoreBtn">Przywróć listę</button>
+    <button id="colorEvenBtn">Pokoloruj co drugi</button>
+    <button id="sortBtn">Sortuj A–Z</button>
+
+    <br><br>
+    <input id="filterInput" type="text" placeholder="Filtruj..." />
+    <button id="filterBtn">Filtruj</button>
+
+    <ul id="shoppingList">
+        <li class="list-group-item">Chleb</li>
+        <li class="list-group-item">Masło</li>
+        <li class="list-group-item">Mleko</li>
+    </ul>
+
+    <script>
+        $(function () {
+            // Drag & Drop
+            $("#shoppingList").sortable();
+
+            // Dodawanie produktu
+            function addItem(position) {
+                const value = $("#productInput").val().trim();
+                if (!value) return;
+                const li = $("<li>").text(value).addClass("list-group-item");
+                if (position === "start") $("#shoppingList").prepend(li);
+                else if (position === "end") $("#shoppingList").append(li);
+                else $("#shoppingList").append(li);
+                $("#productInput").val("");
+            }
+
+            $("#addBtn").click(() => addItem());
+            $("#addStartBtn").click(() => addItem("start"));
+            $("#addEndBtn").click(() => addItem("end"));
+
+            // Usuń ostatni
+            $("#removeLastBtn").click(() => {
+                $("#shoppingList li:last").remove();
+            });
+
+            // Wyczyść listę
+            $("#clearBtn").click(() => {
+                $("#shoppingList").empty();
+            });
+
+            // Przywróć listę
+            $("#restoreBtn").click(() => {
+                $("#shoppingList").html(`
+          <li class="list-group-item">Chleb</li>
+          <li class="list-group-item">Masło</li>
+          <li class="list-group-item">Mleko</li>
+        `);
+            });
+
+            // Kliknięcie → edycja
+            $(document).on("click", "#shoppingList li", function () {
+                const li = $(this);
+                li.addClass("active");
+                const text = li.text();
+                const input = $('<input type="text">').val(text);
+                li.fadeOut(200, function () {
+                    li.html(input).fadeIn(200);
+                    input.focus();
+                });
+
+                input.on("keypress", function (e) {
+                    if (e.key === "Enter") {
+                        const newText = input.val();
+                        li.fadeOut(200, function () {
+                            li.text(newText).fadeIn(200);
+                        });
+                    }
+                });
+            });
+
+            // Pokoloruj co drugi
+            $("#colorEvenBtn").click(() => {
+                $("#shoppingList li:even").css("background", "#ffd8a8");
+            });
+
+            // Sortuj A-Z
+            $("#sortBtn").click(() => {
+                const items = $("#shoppingList li").get();
+                items.sort((a, b) => $(a).text().localeCompare($(b).text()));
+                $("#shoppingList").empty().append(items);
+            });
+
+            // Filtruj
+            $("#filterBtn").click(() => {
+                const phrase = $("#filterInput").val().toLowerCase();
+                $("#shoppingList li").each(function () {
+                    const text = $(this).text().toLowerCase();
+                    $(this).toggle(text.includes(phrase));
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
